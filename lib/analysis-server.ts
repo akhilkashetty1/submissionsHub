@@ -7,7 +7,7 @@ import type { Project } from "@/lib/projects";
  * Bump when the rules in lib/analysis.ts change: records analysed by older rules are redone the next
  * time their portal is opened (ensureAnalysed), so stored scores never go stale.
  */
-export const ANALYSIS_VERSION = 1;
+export const ANALYSIS_VERSION = 2; // 2: tyre-tread and 2W seat checks are good when answered No
 
 export type StoredAnalysis = {
   score_ok: number | null;

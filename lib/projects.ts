@@ -25,8 +25,17 @@ export type Project = {
   analysis?: AnalysisConfig;
 };
 
-/** "Is the rider sleepy?" and "Does the rider use a mobile phone?" are good when the answer is No. */
-const EXPECT_NO = ["sleepy", "mobile phone"];
+/**
+ * Checks that are good when the answer is No, matched by a phrase in the question (lower case; 2W and 4W word
+ * them a little differently, and 4W numbers its headings "Vehicle 2. ..."). Keep in step with `expected: "No"`
+ * in each form's lib/form-content.ts:
+ *  - "Is the rider sleepy?"                                  (sleepy)
+ *  - "Does the rider use a mobile phone?"                    (mobile phone)
+ *  - "How is the treading condition of the tyres? Are there any cuts?"   (treading condition; 2W and 4W)
+ *  - 2W "How is the seat condition of the vehicle? Is there any damage/cuts?"   (how is the seat condition)
+ * 4W's seat question reads "Is the seat condition of the vehicle good?", which is a Yes check, so it is not matched.
+ */
+const EXPECT_NO = ["sleepy", "mobile phone", "treading condition", "how is the seat condition"];
 
 export const PROJECTS: Project[] = [
   {

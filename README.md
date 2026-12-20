@@ -299,7 +299,9 @@ How it is enforced (all in code, not just hidden buttons):
   Follow-ups · Expiries · Clean-up) and, in the table:
   - **Answer chips + Score column:** every Yes/No shown as a coloured chip (red = the wrong answer for that
     question; a speech icon when there is a remark) and `score_ok/score_total` with a bar. What counts as the wrong
-    answer comes from `lib/analysis.ts` (`expectedAnswer`; "sleepy" and "mobile phone" questions are good when No).
+    answer comes from `lib/analysis.ts` (`expectedAnswer`; the questions in `EXPECT_NO`
+    in `lib/projects.ts` are good when No: sleepy, mobile phone, tyre treading/cuts, 2W seat damage. Keep it in step with
+    `expected: "No"` in the forms, and bump `ANALYSIS_VERSION` when it changes so stored scores are redone).
   - **Quick look:** the eye button, or Space / Enter on a focused row, opens a side panel (↑/↓ or J/K move, Esc
     closes) with failed checks and remarks, the person's earlier assessments and repeat failures.
   - **Column menu (▾ on a heading):** how that column is answered (counts and bar), click a value to filter by it,

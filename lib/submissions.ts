@@ -1,10 +1,10 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { query } from "@/lib/db";
-import { getProject, type Project } from "@/lib/projects";
+import { getProject, PROJECTS, type Project } from "@/lib/projects";
 import { isMark, type MarkId } from "@/lib/marks";
 import { BLANK, FAIL, PASS, decodeColumnFilter, type Filters as FullFilters } from "@/lib/filters";
-import { analyseRecord, ANALYSIS_VERSION } from "@/lib/analysis-server";
+import { analyseRecord, ANALYSIS_VERSION, ensureAnalysed } from "@/lib/analysis-server";
 
 /**
  * A submission is stored the way the projects already describe their Google
@@ -181,7 +181,7 @@ export function where(project: string, f: Filters) {
 
 /** Columns every record query needs. `alias` is the table's name or alias in that query. */
 const cols = (alias = "submissions") =>
-  `${alias}.id::text as id, ${alias}.project, ${alias}.received_at, ${alias}.submitted_at, ${alias}.title, ${alias}.headers, ${alias}."values", ${alias}.flagged,
+  `${alias}.id::text as id, ${alias}.project, ${alias}.received_at, ${alias}.submitted_at, ${alias}.title, ${alias}.headers, ${alias}."values", coalesce(${alias}.fails, ${alias}.flagged) as flagged,
    ${alias}.mark, ${alias}.mark_by, ${alias}.mark_at,
    (select count(*)::int from submission_notes sn where sn.submission_id = ${alias}.id) as note_count,
    (select coalesce(json_object_agg(cm.col, cm.mark), '{}'::json) from cell_marks cm where cm.submission_id = ${alias}.id) as cell_marks,
@@ -281,11 +281,13 @@ export async function storageUsage() {
 }
 
 export async function projectStats() {
+  // Flag counts come from each record's analysis, so bring older records up to the current rules first.
+  await Promise.all(PROJECTS.filter((p) => p.analysis).map((p) => ensureAnalysed(p)));
   const rows = await query<{ project: string; total: string; last30: string; flagged: string; marked: string; latest: Date | null }>(
     `select project,
             count(*)::text as total,
             count(*) filter (where received_at > now() - interval '30 days')::text as last30,
-            count(*) filter (where jsonb_array_length(flagged) > 0)::text as flagged,
+            count(*) filter (where jsonb_array_length(coalesce(fails, flagged)) > 0)::text as flagged,
             count(*) filter (where mark is not null or exists (select 1 from cell_marks cm where cm.submission_id = submissions.id))::text as marked,
             max(received_at) as latest
      from submissions group by project`,
